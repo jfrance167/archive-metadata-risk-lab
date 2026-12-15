@@ -16,8 +16,8 @@ import yaml
 PINS = {
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
-    "github/codeql-action/init": "9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
-    "github/codeql-action/analyze": "9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
+    "github/codeql-action/init": "33d7b85da1a04171e211befe2c739303b9a4c066",
+    "github/codeql-action/analyze": "33d7b85da1a04171e211befe2c739303b9a4c066",
 }
 
 
@@ -50,6 +50,13 @@ def verify(root: Path) -> dict:
                 if action == "actions/checkout":
                     require(step["with"]["persist-credentials"] is False, "persisted checkout credentials")
         if name == "codeql.yml":
+            steps = workflow["jobs"].get("analyze", {}).get("steps", [])
+            pair = [
+                step["uses"].split("@")[0] for step in steps
+                if step.get("uses", "").startswith("github/codeql-action/")
+            ]
+            require(pair == ["github/codeql-action/init", "github/codeql-action/analyze"],
+                    "expected CodeQL step pair in the analyze job")
             require(workflow["on"].get("schedule") == [{"cron": "23 7 * * 1"}], "missing weekly CodeQL")
     return {"status": "PASS", "scope": "local YAML syntax, triggers, permissions and reviewed action pins",
             "remote_actions_run": False}

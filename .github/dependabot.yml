@@ -9,6 +9,14 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: pip
+    groups:
+      scanner-support:
+        patterns:
+          - "pyyaml"
+          - "PyYAML"
+          - "markdown-it-py"
+          - "stevedore"
+        update-types: ["minor", "patch"]
     directory: /
     schedule:
       interval: weekly
