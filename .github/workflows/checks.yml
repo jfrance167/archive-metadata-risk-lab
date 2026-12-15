@@ -39,4 +39,5 @@ jobs:
           python-version: '3.13'
       - run: 'python -m pip install --only-binary=:all: -r requirements-security.txt'
       - run: python tools/verify_workflows.py
+      - run: python -m unittest tools.test_workflow_policy -v
       - run: python -m bandit -r archive_lab tools
