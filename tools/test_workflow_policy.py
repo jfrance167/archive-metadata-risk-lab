@@ -1,8 +1,11 @@
 """Exercise the release allowlist after installing the CI tooling dependencies."""
 
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
+
+import yaml
 
 from tools.verify_workflows import PINS, verify
 
@@ -22,3 +25,23 @@ class WorkflowPolicyTests(unittest.TestCase):
                 (workflows / name).write_text(original, encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "unverified action commit"):
                 verify(Path(scratch))
+
+    def test_codeql_requires_initialization_then_analysis(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as scratch:
+            workflows = Path(scratch) / ".github" / "workflows"
+            workflows.mkdir(parents=True)
+            source = root / ".github" / "workflows"
+            shutil.copyfile(source / "checks.yml", workflows / "checks.yml")
+            config = yaml.safe_load((source / "codeql.yml").read_text(encoding="utf-8"))
+            job = config["jobs"]["analyze"]
+            steps = job["steps"]
+            pair = [step for step in steps if step.get("uses", "").startswith("github/codeql-action/")]
+            self.assertEqual(len(pair), 2)
+            other = [step for step in steps if step not in pair]
+            for changed in (pair[:1], pair[1:], pair[::-1], []):
+                with self.subTest(steps=changed):
+                    job["steps"] = other + changed
+                    (workflows / "codeql.yml").write_text(yaml.safe_dump(config), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "CodeQL step pair"):
+                        verify(Path(scratch))

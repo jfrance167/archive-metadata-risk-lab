@@ -50,6 +50,13 @@ def verify(root: Path) -> dict:
                 if action == "actions/checkout":
                     require(step["with"]["persist-credentials"] is False, "persisted checkout credentials")
         if name == "codeql.yml":
+            steps = workflow["jobs"].get("analyze", {}).get("steps", [])
+            pair = [
+                step["uses"].split("@")[0] for step in steps
+                if step.get("uses", "").startswith("github/codeql-action/")
+            ]
+            require(pair == ["github/codeql-action/init", "github/codeql-action/analyze"],
+                    "expected CodeQL step pair in the analyze job")
             require(workflow["on"].get("schedule") == [{"cron": "23 7 * * 1"}], "missing weekly CodeQL")
     return {"status": "PASS", "scope": "local YAML syntax, triggers, permissions and reviewed action pins",
             "remote_actions_run": False}
