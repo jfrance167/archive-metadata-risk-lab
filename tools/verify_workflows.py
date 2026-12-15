@@ -16,8 +16,8 @@ import yaml
 PINS = {
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
-    "github/codeql-action/init": "33d7b85da1a04171e211befe2c739303b9a4c066",
-    "github/codeql-action/analyze": "33d7b85da1a04171e211befe2c739303b9a4c066",
+    "github/codeql-action/init": "819595899d1cfe1cc8699600736abce75d59edb3",
+    "github/codeql-action/analyze": "819595899d1cfe1cc8699600736abce75d59edb3",
 }
 
 
